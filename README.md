@@ -4,8 +4,10 @@
   <img src="assets/heybox-helper-mascot.svg" width="180" alt="黑盒助手的 Q 版小伙伴，戴着樱花粉蝴蝶结" />
 </p>
 
-<p align="center"><strong>给小黑盒网页添一点喜欢的颜色，也添一点逛社区的小快乐 ✨</strong></p>
+<p align="center"><strong>给小黑盒换个主题，让帖子和评论并排显示 🌸</strong></p>
 <p align="center">Edge / Chrome · Manifest V3 · MIT License</p>
+
+<p align="center"><a href="downloads/heybox-helper-0.11.1.zip?raw=true">下载 0.11.1 ZIP</a> · <a href="PRIVACY.md">隐私说明</a> · <a href="https://github.com/zianyx6/heybox-helper/issues">问题反馈</a></p>
 
 嗨，这里是黑盒助手！(｡•̀ᴗ-)✧ 这是一个由社区开发者维护的非官方浏览器扩展，帮你把社区页面调得更顺眼、更顺手。想要圆角卡片、樱花粉，或是更方便地刷社区动态？可以从这里开始～
 
@@ -98,7 +100,7 @@
 
 ## 🏪 应用商店发布前
 
-关注动态功能会在运行时调用小黑盒网站提供的前端模块，以读取官方网页数据并渲染原生帖子卡片。Chrome Web Store 与 Edge Add-ons 对 Manifest V3 扩展执行远程 JavaScript 有限制；因此 0.11.0 可供源码审阅和开发者模式测试，但提交商店前需要把该功能改为不执行远程代码的实现，并按商店要求填写权限、数据收集和隐私政策说明。
+关注动态功能会在运行时调用小黑盒网站提供的前端模块，以读取官方网页数据并渲染原生帖子卡片。Chrome Web Store 与 Edge Add-ons 对 Manifest V3 扩展执行远程 JavaScript 有限制。当前版本供源码审阅和开发者模式测试。提交商店前还需调整关注动态的实现，避免执行远程代码，并完善权限、数据收集和隐私政策说明。
 
 ## 🧪 检查范围
 
@@ -125,6 +127,6 @@
 黑盒助手由社区开发者维护，版本 **0.11.1**。喜欢主题、社区布局或有改进建议，欢迎联系：
 
 - 邮箱：[3483911866@qq.com](mailto:3483911866@qq.com)
-- 项目与问题反馈：[GitHub 仓库](https://github.com/zianyx6/heybox-helper)
+- 问题反馈：[GitHub Issues](https://github.com/zianyx6/heybox-helper/issues)
 
 来信时请不要附上密码、Cookie 或登录凭据哦。谢谢你愿意帮这个小工具变得更好！(˶ᵔ ᵕ ᵔ˶)
