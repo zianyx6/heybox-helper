@@ -19,6 +19,9 @@
  const navLabels=new Set(['首页','社区','小黑盒加速器','黑盒语音','黑盒工坊','开放平台','加入我们']);
  function mark(){
   if(!enabled)return;
+  for(const el of document.querySelectorAll('.nav-actions :is(button,a,[role="button"])')){
+   if(/^下载(?:APP|PC版)$/i.test(el.textContent.replace(/\s/g,''))&&!el.hasAttribute('data-hbh-download'))el.setAttribute('data-hbh-download','');
+  }
   const candidates=[...document.querySelectorAll('.nav-links .nav-link, .nav-actions .publish-btn')];
   for(const el of candidates){const text=el.textContent.trim();
    if(navLabels.has(text) && el.getBoundingClientRect().top<140){
@@ -40,7 +43,7 @@
  const observer=new MutationObserver(()=>{if(!enabled || pending)return;pending=true;setTimeout(()=>{pending=false;mark();},300);});
  observer.observe(document.body,{childList:true,subtree:true});
  let changed=false;
- const apply=value=>{enabled=!!value;document.documentElement.classList.toggle('hbh-social',enabled);mark();};
+ const apply=value=>{enabled=value ?? prefs.defaults.social;document.documentElement.classList.toggle('hbh-social',enabled);mark();};
  chrome.storage.onChanged.addListener((c,area)=>{if(area==='local' && c.social){changed=true;apply(c.social.newValue);}});
  chrome.storage.local.get('social').then(({social})=>{if(!changed)apply(social);});
 })();

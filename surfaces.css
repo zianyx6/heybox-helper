@@ -1,0 +1,193 @@
+/* Shared page chrome. Lists and native interactive controls stay in the original DOM. */
+html:is(.hbh-rounded,.hbh-gallery) {
+  --hbh-control: #f5f6f8;
+  --hbh-selected: var(--hbh-accent-soft,#e9f3ff);
+  --hbh-selected-ink: var(--hbh-accent-text,#195e9e);
+  --hbh-chrome-height:64px;
+  --hbh-subnav-height:48px;
+}
+html.hbh-embedded {--hbh-chrome-height:0px}
+html.hbh-gallery #app > .nav .nav-content {box-sizing:border-box}
+html.hbh-gallery #app .nav-links #hbh-nav-tools {margin-inline:8px;gap:6px}
+html.hbh-gallery #app :is(.nav-more,#hbh-nav-tools button,.publish-btn) {font:550 14px/1.4 system-ui!important}
+html.hbh-gallery #app #hbh-nav-tools button:hover {background:var(--hbh-selected);color:var(--hbh-selected-ink)}
+html.hbh-gallery #hbh-left-links #hbh-community-list {display:none!important}
+html.hbh-gallery #hbh-left-links #hbh-community-search {box-sizing:border-box;color:var(--hbh-ink);background:var(--hbh-control)!important}
+html.hbh-gallery #hbh-left-links #hbh-community-search:focus {box-shadow:0 0 0 2px var(--hbh-selected) inset!important}
+html.hbh-gallery #hbh-left-links #hbh-search-results a {display:block;padding:9px 12px;font-weight:500}
+html.hbh-gallery #hbh-left-links #hbh-search-results a:hover {background:var(--hbh-control)!important}
+html.hbh-gallery:not(.hbh-embedded) #app :is(#page-topic-link,#page-user-profile,#page-creator-content-management,#page-creator-content-management-detail)::before,
+html.hbh-gallery #app :is(#page-topic-link,#page-user-profile,#page-creator-content-management,#page-creator-content-management-detail)::after,
+html.hbh-gallery #app :is(.topic-link__main,.topic-link__item,.user-profile-moment-item,#page-user-profile>.content>.list)::after {content:none!important}
+html.hbh-gallery #app #page-topic-link::before,
+html.hbh-gallery #app #page-user-profile::before {content:none!important}
+html.hbh-gallery #app #page-topic-link .topic-link__content {display:block!important;min-width:0!important;width:100%!important}
+html.hbh-gallery #app #page-topic-link .topic-link__right {display:none!important}
+html.hbh-gallery #app #page-topic-link .topic-link__main,
+html.hbh-gallery #app #page-topic-link .topic-link__panel,
+html.hbh-gallery #app :is(#page-user-profile,#page-creator-content-management,#page-creator-content-management-detail)>.content>.list {
+  width:100%!important;min-width:0!important;max-width:none!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;border:0!important;overflow:visible!important;background:transparent!important;
+}
+html.hbh-gallery #app #page-topic-link .topic-link__list,
+html.hbh-gallery #app #page-user-profile .user-profile__list {
+  scrollbar-gutter:auto!important;max-width:100%!important;width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;padding:0!important;overflow:visible!important;background:transparent!important;
+}
+html.hbh-gallery #app #page-topic-link .topic-link__item > a {text-decoration:none}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .content-list__divide {display:none!important}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .list-content__header .header__user {
+  width:auto!important;max-width:100%;height:auto!important;display:flex!important;align-items:center!important;
+}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .list-content__avatar {
+  --hb-avatar-size:18px!important;width:18px!important;height:18px!important;border-radius:50%!important;
+}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .list-content__avatar img {height:18px!important;width:18px!important;object-fit:cover}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .list-content__username {
+  display:block!important;line-height:18px!important;min-width:0;height:auto!important;max-width:100%!important;
+}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item .content-list__bottom-line {display:flex;align-items:center;min-height:28px}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item :is(.content-list__bottom-line--modify,.content-list__comment) {display:none!important}
+html.hbh-gallery #app #page-user-profile .user-profile-moment-item :is(.content-list__like,.content-list__bottom--right) {
+  display:flex;align-items:center;margin:0!important;gap:4px;min-width:0!important;
+}
+html.hbh-gallery #app #page-user-profile .content-list__like-cnt {font:12px/18px system-ui!important;color:#707985}
+html.hbh-gallery #app #page-user-profile :is(.post-link-wrapper,.user-profile-wrapper) {background:transparent!important;max-width:100%!important;min-width:0}
+html.hbh-gallery #app #page-user-profile .user-profile-user-head {max-width:100%;margin-inline:0!important}
+html.hbh-gallery #app #page-user-profile :is(.list,.user-profile-wrapper,.post-link-wrapper,.tab-list--wrapper,.user-profile-page-header)::before,
+html.hbh-gallery #app #page-user-profile :is(.list,.user-profile-wrapper,.post-link-wrapper,.tab-list--wrapper,.user-profile-page-header)::after {content:none!important}
+html.hbh-gallery #app #page-user-profile .user-profile-wrapper {box-shadow:none!important}
+html.hbh-gallery #app #page-user-profile .tab-list--wrapper {justify-content:flex-start!important}
+html.hbh-gallery #app #page-user-profile .tab-list--wrapper .link-tab-list {margin-inline:0!important}
+html.hbh-gallery #app #page-user-profile .post-link-wrapper {padding-top:0!important}
+html.hbh-gallery #app #page-user-profile :is(.info-box,.name-box,.desc,.name){min-width:0!important;overflow-wrap:anywhere}
+html.hbh-gallery #app #page-user-profile .bbs-info {max-width:540px;padding-left:0!important;margin-left:0!important}
+html.hbh-gallery #app #page-user-profile .tab-list--wrapper {
+  top:calc(var(--hbh-chrome-height) + var(--hbh-subnav-height))!important;height:auto!important;
+  padding:7px 0 14px!important;background:white!important;box-sizing:border-box
+}
+html.hbh-gallery #app #page-user-profile .link-tab-list {
+  width:max-content!important;max-width:100%!important;display:flex!important;gap:4px!important;
+  padding:0!important;background:none!important;height:auto!important;overflow-x:auto;scrollbar-width:none;
+}
+html.hbh-gallery #app #page-user-profile .link-tab-list .tab-active-block {display:none!important}
+html.hbh-gallery #app #page-user-profile .link-tab-list .tab-item {
+  width:auto!important;flex:0 0 auto!important;height:36px!important;line-height:36px!important;
+  padding:0 16px!important;font-size:14px!important;border-radius:999px!important;
+}
+html.hbh-gallery #app #page-user-profile .link-tab-list .tab-item:is(.active,:hover) {background:var(--hbh-control)!important;color:var(--hbh-ink)!important}
+html.hbh-gallery #app #page-user-profile .link-tab-list .tab-item.active {font-weight:650!important}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel {
+  display:grid!important;grid-template-columns:auto minmax(0,1fr);align-items:start;column-gap:10px;
+}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel > * {grid-column:1/-1;min-width:0}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel > .topic-link__header {grid-column:1;grid-row:1}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel > .topic-link__filter-row {grid-column:2;grid-row:1}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) :is(.topic-link__header,.topic-link__filter-row),
+html.hbh-gallery #app #page-user-profile .user-profile-page-header {
+  top:var(--hbh-chrome-height)!important;z-index:36!important;position:sticky!important;max-width:100%!important;
+  height:var(--hbh-subnav-height)!important;min-height:0!important;box-sizing:border-box!important;
+  margin:0!important;padding:0!important;border:0!important;background:white!important;border-radius:0!important;
+}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__header {width:auto!important;max-width:38vw!important}
+html.hbh-gallery #app #page-topic-link .topic-link__filter-row {width:100%!important;display:flex!important;align-items:center;justify-content:space-between}
+html.hbh-gallery #app #page-topic-link .topic-link__filter-tabs {min-width:0;flex:1 1 auto}
+html.hbh-gallery #app #page-topic-link .topic-link__filter-row::before {
+  content:"";position:absolute;inset:0 auto 0 -10px;width:10px;background:#fff;pointer-events:none
+}
+html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel {row-gap:10px}
+html.hbh-gallery #app :is(.topic-link__header,.user-profile-page-header) .page-header__container {
+  display:flex!important;align-items:center!important;padding:0!important;height:var(--hbh-subnav-height)!important;
+}
+html.hbh-gallery #app :is(.topic-link__header,.user-profile-page-header) .page-header__container-bg {display:none!important}
+html.hbh-gallery #app :is(.topic-link__header,.user-profile-page-header) .page-header__back-btn {
+  display:inline-flex!important;align-items:center;justify-content:center;flex:none;
+  height:34px!important;min-width:34px!important;margin:0 12px 0 0!important;padding:0 9px!important;
+  border:0!important;border-radius:999px!important;color:#536170!important;background:var(--hbh-control)!important;
+}
+html.hbh-gallery #app :is(.topic-link__header,.user-profile-page-header) .page-header__back-btn:hover {background:var(--hbh-selected)!important;color:var(--hbh-selected-ink)!important}
+html.hbh-gallery #app #page-topic-link .hbh-topic-name {
+  font:650 17px/24px system-ui;color:var(--hbh-ink,#222);max-width:min(250px,23vw);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;margin-right:6px
+}
+html.hbh-gallery #app #page-topic-link .topic-link__header:has(.hbh-topic-name):not(:has(.slide-tab__tab-item ~ .slide-tab__tab-item)) .page-header__other {display:none!important}
+html.hbh-gallery #app #page-topic-link .topic-link__header .page-header__other {min-width:118px}
+html.hbh-gallery #app #page-topic-link :is(.topic-link__header,.topic-link__filter-row) .slide-tab-tab__bar {display:none!important}
+html.hbh-gallery #app #page-topic-link :is(.topic-link__header,.topic-link__filter-row) .slide-tab__tab-item {
+  height:34px!important;line-height:1.4!important;padding:6px 14px!important;border-radius:999px!important;margin:0!important;
+  font:500 14px/20px system-ui!important;background:none!important;
+}
+html.hbh-gallery #app #page-topic-link .slide-tab__tab-item .slide-tab__tab-label {color:#485263!important}
+html.hbh-gallery #app #page-topic-link .slide-tab__tab-item:is(.active,:hover) {background:var(--hbh-control)!important}
+html.hbh-gallery #app #page-topic-link .slide-tab__tab-item.active .slide-tab__tab-label {color:var(--hbh-ink)!important;font-weight:650!important}
+html.hbh-gallery #app #page-topic-link .topic-link__sorter {
+  flex:none;min-height:34px!important;padding:0 12px!important;border-radius:999px;background:var(--hbh-control)!important;
+  color:#586374!important;font:500 13px/18px system-ui!important
+}
+html.hbh-gallery #app #page-topic-link .topic-link__sorter:hover {color:var(--hbh-selected-ink)!important;background:var(--hbh-selected)!important}
+
+html.hbh-gallery.hbh-embedded #app>main {width:100%!important;margin:0!important}
+html.hbh-gallery.hbh-embedded body #app :is(#page-topic-link,#page-user-profile) {padding:0 16px 20px!important}
+html.hbh-gallery.hbh-embedded {--gallery-count:3}
+html.hbh-gallery #app #page-topic-link:has(#page-game-detail) .topic-link__panel {max-width:1160px!important;margin-inline:auto!important}
+@media(max-width:760px) {
+  html.hbh-gallery.hbh-embedded {--gallery-count:2}
+  html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel {display:block!important}
+  html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel > .topic-link__header {max-width:100%!important}
+  html.hbh-gallery #app #page-topic-link .hbh-topic-name {max-width:52vw}
+  html.hbh-gallery #app #page-topic-link:not(:has(#page-game-detail)) .topic-link__panel > .topic-link__filter-row {top:calc(var(--hbh-chrome-height) + var(--hbh-subnav-height))!important}
+  html.hbh-gallery #app #page-user-profile .user-profile-user-head {height:auto!important;padding-inline:0!important}
+}
+@media(max-width:320px){html.hbh-gallery.hbh-embedded{--gallery-count:1}}
+
+
+
+/* Standalone detail views keep the same navigation rails. The reader iframe never duplicates them. */
+html.hbh-gallery:not(.hbh-embedded) body #app :is(#page-message-center,#page-bbs-link) {
+  display:block!important;width:100%!important;max-width:none!important;min-width:0!important;
+  margin:0!important;padding:0 0 0 var(--gallery-side)!important;box-sizing:border-box!important;
+}
+html.hbh-gallery:not(.hbh-embedded) body #app #page-bbs-link > .content,
+html.hbh-gallery:not(.hbh-embedded) body #app #page-message-center .message-center__main {
+  max-width:1200px!important;margin:0 auto!important;
+}
+html.hbh-gallery #app #page-message-center .message-center__aside {background:var(--hbh-control)!important;border:0!important}
+html.hbh-gallery #app #page-message-center .message-home__tabs {
+  border:0!important;border-bottom:1px solid #eff1f4!important;border-radius:0!important;
+  padding:0 12px!important;margin-bottom:8px!important;
+}
+html.hbh-gallery #app #page-message-center :is(.comment-message-item,.follow-message-item) {
+  border:0!important;padding:14px!important;margin-bottom:5px!important;
+}
+html.hbh-gallery #app #page-bbs-link .hb-bbs-link {border:0!important}
+html.hbh-gallery #app #page-topic-link:has(#page-game-detail) .topic-link__header {
+  margin-top:0!important;top:var(--hbh-chrome-height)!important;border-radius:0!important;box-shadow:none!important;
+}
+html.hbh-gallery #app :is(#page-creator-content-management,#page-creator-content-management-detail)>.content {
+  max-width:1100px!important;margin-inline:auto!important;
+}
+html.hbh-gallery #app #page-creator-content-management .content-management-home__content {
+  background:#fff!important;box-shadow:none!important;border-color:#e9edf2!important;border-radius:var(--hbh-cover-radius)!important
+}
+html.hbh-gallery #app #hbh-nav-tools {order:-1}
+html.hbh-gallery #app .nav-actions .login-btn {background:var(--hbh-control)!important;color:var(--hbh-ink)!important;border-radius:999px!important}
+html.hbh-gallery #app #page-bbs-community .bbs-community__search-module .el-input__wrapper {background:var(--hbh-control)!important}
+html.hbh-gallery #app #page-bbs-community .bbs-community__search-module .el-input__wrapper:focus-within {box-shadow:0 0 0 2px var(--hbh-selected) inset!important}
+html.hbh-gallery #app :is(#page-topic-link,#page-bbs-community,#page-user-profile) :is(.hb-cpt__moment-list-content,.hb-cpt__bbs-list-content) {
+  box-sizing:border-box;min-width:0;cursor:pointer
+}
+html.hbh-gallery #app :is(#page-topic-link,#page-bbs-community,#page-user-profile) .header__user {max-width:100%;overflow:hidden}
+html.hbh-gallery #app :is(#page-topic-link,#page-bbs-community,#page-user-profile) .bbs-content__title:hover {color:var(--hbh-selected-ink)!important}
+html.hbh-gallery #app :is(#page-topic-link,#page-bbs-community,#page-user-profile) :is(.bbs-content__content,.bbs-content__title) .hb-emoji {width:1.15em!important;height:1.15em!important;vertical-align:-.16em}
+html.hbh-gallery #app :is(.bbs-new-style-bottom__like,.content-list__like) {white-space:nowrap;flex:none}
+html.hbh-gallery #app :is(.bbs-list-content__header,.list-content__header) :is(.list-cotent__operation-btn,.list-content__operation-btn):hover {background:var(--hbh-control)!important;border-radius:50%}
+html.hbh-gallery #app #page-bbs-community #hbh-follow-feed>.hbh-feed-header {border:0!important;border-radius:0!important;padding:0 4px!important}
+html.hbh-gallery #app #page-bbs-community #hbh-follow-feed .hbh-follow-cover + .hbh-follow-copy h3 {font:500 15px/1.5 "Microsoft YaHei",system-ui,sans-serif}
+@media(max-width:700px) {
+  html.hbh-gallery #app #page-bbs-community #hbh-follow-feed .hbh-follow-cover + .hbh-follow-copy h3 {font-size:14px}
+  html.hbh-gallery #app #hbh-nav-tools {margin-inline:1px;gap:1px}
+  html.hbh-gallery #app :is(.nav-more,#hbh-nav-tools button,.publish-btn) {font-size:13px!important}
+}
+@media(max-width:480px) {
+  html.hbh-gallery #app :is(#page-topic-link,#page-user-profile,#page-bbs-community) .header__user .list-content__medal {display:none!important}
+}

@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{color-scheme:light;--ink:var(--hbh-ink,#182230);--muted:var(--hbh-muted,#64748b);--accent:var(--hbh-accent-text,#1961ad);--line:var(--hbh-line,#e6eaf0)}
+body{margin:0;background:var(--hbh-page,#f5f6f8);color:var(--ink);font:14px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}
+header,.row,.actions{display:flex;align-items:center;gap:12px}
+header{padding:1px 0 16px}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;letter-spacing:.02em}
+h2{font-size:17px}
+small,#version,output{color:var(--muted);font-size:12px}
+section{background:white;border:1px solid var(--line);border-radius:var(--hbh-radius,20px);box-shadow:0 2px 8px #1e324b06}
+button,input{font:inherit;cursor:pointer}
+button{border:1px solid var(--line);color:var(--ink);font-weight:600;background:white;border-radius:999px;padding:9px 16px}
+button:hover{background:var(--hbh-input,#f5f6f8)}
+button.primary{color:var(--hbh-publish-ink,#194573);background:var(--hbh-publish,#d3e7fb);border-color:transparent}
+button.primary:hover{background:var(--hbh-publish-hover,#c1defa)}
+button:disabled,input:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.error{color:#ad2041}
+.row{justify-content:space-between;cursor:pointer;font-weight:550}
+input[role=switch]{appearance:none;width:36px;height:22px;border-radius:20px;margin:0;background:#d4d4dd;padding:3px;flex:none}
+input[role=switch]::after{content:"";display:block;width:16px;height:16px;background:white;border-radius:50%;box-shadow:0 1px 4px #14111a30}
+input:checked{background:var(--accent)}
+input:checked::after{transform:translateX(14px)}
+@media(prefers-reduced-motion:no-preference){input::after{transition:transform .14s ease}button,input{transition:background-color .14s ease}}
+.options main{max-width:660px;margin:clamp(20px,8vh,90px) auto;padding:0 18px}
+.options header{gap:14px}
+.options h1{font-size:25px}
+.options section{padding:24px;margin:4px 0 18px}
+.options p{margin:10px 0 18px;line-height:1.8;color:#536071}
+.options .actions{flex-wrap:wrap;gap:10px}
+.options label h2{font-size:17px}
+.options output:not(:empty){display:block;margin-top:14px;font-size:13px}
+#preview{background:var(--hbh-input,#f5f6f8);padding:18px;border-radius:12px;margin-top:16px}
+#preview p{margin:8px 0 12px}
+#preview h3{font-size:15px}
+#summary{color:var(--accent);font-weight:600}

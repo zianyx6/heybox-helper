@@ -1,22 +1,29 @@
 {
   "manifest_version": 3,
   "name": "黑盒助手",
-  "version": "0.11.1",
-  "description": "小黑盒统一社区与消息界面、主题配色、双栏评论和连续页面预览",
+  "version": "0.14.0",
+  "description": "小黑盒社区阅读助手，经典列表与小红书风格瀑布流可切换，默认启用简洁导航、双栏评论和阅读优化。",
   "permissions": [
-    "cookies",
     "storage"
   ],
+  "optional_permissions": ["cookies"],
   "host_permissions": [
-    "https://*.xiaoheihe.cn/*",
+    "https://www.xiaoheihe.cn/*",
     "https://xiaoheihe.cn/*"
   ],
   "background": {
     "service_worker": "background.js"
   },
-  "action": {
-    "default_popup": "popup.html"
+  "icons": {
+    "16": "assets/icon16.png",
+    "32": "assets/icon32.png",
+    "48": "assets/icon48.png",
+    "128": "assets/icon128.png"
   },
+  "action": {
+    "default_title": "打开黑盒助手设置"
+  },
+  "options_page": "options.html",
   "content_scripts": [
     {
       "matches": [
@@ -27,11 +34,9 @@
         "reading.js",
         "social.js",
         "workspace.js",
-        "rounded.js",
-        "page-settings.js",
         "post-actions.js",
         "unified-layout.js",
-        "motion.js"
+        "page-settings.js"
       ],
       "run_at": "document_idle"
     },
@@ -53,11 +58,13 @@
         "https://xiaoheihe.cn/*"
       ],
       "js": [
+        "preferences.js",
         "page-shell.js",
         "detail-init.js",
         "rounded.js",
         "motion.js"
       ],
+      "css": ["messages.css", "game.css"],
       "run_at": "document_start",
       "all_frames": true
     },
@@ -68,8 +75,10 @@
       ],
       "js": [
         "detail-layout.js",
-        "game-layout.js"
+        "game-layout.js",
+        "gallery.js"
       ],
+      "css": ["community.css", "surfaces.css"],
       "run_at": "document_idle",
       "all_frames": true
     },

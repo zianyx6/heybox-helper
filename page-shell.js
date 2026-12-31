@@ -35,10 +35,18 @@
     html.hbh-shell body .hbh-post-local-more[data-hbh-floating] {right:24px!important;}
     html.hbh-shell body .bbs-new-style-bottom__actions {margin-inline-end:8px;gap:12px;flex-shrink:0;}
     html.hbh-shell body .bbs-new-style-bottom__action {min-height:32px;padding:4px;box-sizing:border-box;}
-    /* Match the selected accent even when the older compact navbar is enabled. */
-    html.hbh-rounded body :is(.publish-btn,[data-hbh-publish],.link-reply__menu-btn.hb-color__btn--confirm),
-    html.hbh-rounded.hbh-social body :is(.publish-btn,[data-hbh-publish],.link-reply__menu-btn.hb-color__btn--confirm):is(:hover,:focus-visible,:active) {
+    /* Keep the primary send button distinct from the softer navigation action. */
+    html.hbh-rounded body .link-reply__menu-btn.hb-color__btn--confirm,
+    html.hbh-rounded body .link-reply__menu-btn.hb-color__btn--confirm:is(:hover,:focus-visible,:active) {
       background:var(--hbh-accent,#2289ed)!important;background-image:none!important;color:var(--hbh-accent-ink,#fff)!important;border-color:var(--hbh-accent,#2289ed)!important;
+    }
+    html.hbh-rounded body .nav-actions :is(.publish-btn,[data-hbh-publish]){
+      background:var(--hbh-publish,#d3e7fb)!important;color:var(--hbh-publish-ink,#194573)!important;border:0!important;
+      border-radius:999px!important;padding:10px 21px!important;font-weight:600!important;box-shadow:none!important;
+    }
+    html.hbh-rounded body .nav-actions .publish-btn :is(svg,span){color:inherit!important}
+    html.hbh-rounded body .nav-actions :is(.publish-btn,[data-hbh-publish]):is(:hover,:focus-visible,:active){
+      background:var(--hbh-publish-hover,#c1defa)!important;
     }
     html.hbh-embedded,html.hbh-embedded body {margin:0!important;padding:0!important;min-width:0!important;width:100%!important;background:var(--hbh-page,#f7f8f9)!important;color-scheme:light!important;}
     html.hbh-embedded {scrollbar-gutter:stable;}
@@ -62,7 +70,7 @@
   `;
   root.append(style);
   let changed = false;
-  const apply = enabled => {
+  const apply = (enabled = prefs.defaults.workspace) => {
     const active = embedded || !!enabled;
     if (root.classList.contains('hbh-shell') !== active) root.classList.toggle('hbh-shell', active);
   };

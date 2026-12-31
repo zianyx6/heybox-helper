@@ -6,6 +6,7 @@ outputs/
 *.log
 *.har
 *.png
+!assets/icon*.png
 *.webp
 *.jpg
 *.jpeg
@@ -15,3 +16,7 @@ outputs/
 !.env.example
 .DS_Store
 Thumbs.db
+
+# Versioned extension packages and screened README previews
+!/downloads/heybox-helper-*.zip
+!/docs/screenshots/*.jpg

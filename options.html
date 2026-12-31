@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>备份与诊断 · 黑盒助手</title>
+  <link rel="stylesheet" href="controls.css">
+  <script defer src="preferences.js"></script>
+  <script defer src="options.js"></script>
+</head>
+<body class="options">
+<main>
+  <header><img width="58" height="58" src="assets/icon128.png" alt="">
+    <div><small>黑盒助手 <span id="version"></span></small><h1>备份与诊断</h1></div>
+  </header>
+  <section>
+    <h2>本地备份</h2>
+    <p>保存主题、背景图片、阅读和社区设置，以及本机隐藏的帖子编号。备份不含登录信息和诊断记录，请妥善保管。</p>
+    <div class="actions">
+      <button class="primary" id="export">导出备份</button>
+      <button id="import">从文件恢复</button>
+      <input id="file" type="file" accept=".json,application/json" hidden>
+    </div>
+    <div id="preview" hidden>
+      <h3>确认要恢复的内容</h3>
+      <p id="summary"></p>
+      <p>将替换当前设置、背景和隐藏列表。你可以先导出一份当前备份。</p>
+      <div class="actions"><button class="primary" id="apply">确认恢复</button><button id="cancel">取消</button></div>
+    </div>
+    <output id="status" role="status"></output>
+  </section>
+  <section>
+    <label class="row"><h2>登录诊断</h2><input id="diagnose" type="checkbox" role="switch" disabled></label>
+    <p>排查频繁掉线时再开启。授权后仅在本机记录登录标记的属性变更，最多 200 条，不保存 Cookie 值。关闭时清空记录并撤销权限。</p>
+    <div id="tools" class="actions" hidden>
+      <button id="refresh">刷新状态</button><button id="report">导出诊断报告</button><button id="clear">清空记录</button>
+    </div>
+    <output id="diagnosis" role="status"></output>
+  </section>
+</main>
+</body>
+</html>

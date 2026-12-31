@@ -20,11 +20,18 @@
     html.hbh-detail .hb-bbs-link__container { height:auto!important;max-height:none!important;overflow:visible!important;padding:0!important;min-width:0!important; }
     html.hbh-detail .hb-bbs-link__container > .scroll-list__content-container { width:100%!important;min-width:0!important;height:auto!important;max-height:none!important;overflow:visible!important; }
     html.hbh-detail .hb-bbs-link__content { display:grid!important;grid-template-columns:minmax(0,1.15fr) minmax(320px,1fr);gap:0!important;max-width:none!important;width:100%!important;height:calc(100dvh - 150px)!important;min-height:380px;overflow:hidden!important;padding:0!important;box-sizing:border-box!important; }
-    html.hbh-detail .hb-bbs-link__content > :not(.link-comment) { min-width:0!important;max-width:100%!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;max-height:100%;padding:20px 24px 24px 20px!important;box-sizing:border-box!important;scrollbar-gutter:stable;overscroll-behavior:contain;overflow-wrap:anywhere; }
-    html.hbh-detail .hb-bbs-link__content > .link-comment { display:flex!important;flex-direction:column;min-height:0;min-width:0;overflow:hidden!important;max-height:100%;padding:0!important;border-left:1px solid var(--hbh-line,#eff3f4);box-sizing:border-box; }
+    html.hbh-detail .hb-bbs-link__content > :not(.link-comment) { min-width:0!important;max-width:100%!important;min-height:0;overflow-y:auto!important;overflow-x:hidden!important;max-height:100%;padding:12px 14px 22px 20px!important;box-sizing:border-box!important;scrollbar-gutter:auto!important;scrollbar-width:none!important;overscroll-behavior:contain;overflow-wrap:anywhere; }
+    html.hbh-detail .hb-bbs-link__content > .link-comment { display:flex!important;flex-direction:column;min-height:0;min-width:0;overflow:hidden!important;max-height:100%;padding:0!important;border-left:0!important;box-sizing:border-box; }
+    html.hbh-detail .hb-bbs-link__content > :not(.link-comment)::-webkit-scrollbar { display:none; }
+    html.hbh-detail .link-comment > .link-comment__list { background:var(--hbh-surface,#fff)!important; }
+    html.hbh-detail .link-comment__list > .link-comment__comment-item { border-radius:14px; }
+    @media (forced-colors:active) {
+      html.hbh-detail .hb-bbs-link__content > :not(.link-comment) { scrollbar-width:auto!important; }
+      html.hbh-detail .hb-bbs-link__content > :not(.link-comment)::-webkit-scrollbar { display:revert; }
+    }
     /* Native sticky top:52px belongs to its single-column page, not this split pane. */
-    html.hbh-detail .link-comment > .comment__comment-header { position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto;width:100%;margin:0!important;padding:16px 22px 8px 18px;box-sizing:border-box;z-index:1;background:var(--hbh-surface,#fff); }
-    html.hbh-detail .link-comment > .link-comment__list { position:relative;flex:1 1 0;min-height:0;min-width:0;width:100%;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:8px 22px 16px 16px!important;box-sizing:border-box!important;scrollbar-gutter:stable;overscroll-behavior:contain;scroll-padding-block:12px; }
+    html.hbh-detail .link-comment > .comment__comment-header { position:relative!important;inset:auto!important;transform:none!important;flex:0 0 auto;width:100%;margin:0!important;padding:12px 18px 8px 14px!important;box-sizing:border-box;z-index:1;background:var(--hbh-surface,#fff); }
+    html.hbh-detail .link-comment > .link-comment__list { position:relative;flex:1 1 0;min-height:0;min-width:0;width:100%;overflow-y:auto!important;overflow-x:hidden!important;margin:0!important;padding:6px 14px 16px 12px!important;box-sizing:border-box!important;scrollbar-gutter:auto;scrollbar-width:thin;scrollbar-color:#cdd3db transparent;overscroll-behavior:contain;scroll-padding-block:12px; }
     html.hbh-detail .link-comment__list > .link-comment__comment-item { min-width:0;max-width:100%;box-sizing:border-box; }
     html.hbh-detail .link-comment > .hb-bbs-link__reply-target { position:relative!important;inset:auto!important;width:100%!important;flex:none;margin:0!important;padding:12px 16px!important;border-top:1px solid var(--hbh-line,#eff3f4);background:var(--hbh-surface,#fff)!important;box-sizing:border-box;z-index:5; }
     html.hbh-detail .link-comment__reply { position:relative!important;inset:auto!important;width:100%!important;box-sizing:border-box; }

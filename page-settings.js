@@ -1,133 +1,173 @@
 (() => {
  'use strict';
- if (window.top !== window || document.getElementById('hbh-settings-host')) return;
- const defaults = {
-  workspace: false, social: false,
-  reading: {enabled:false,fontSize:17,lineHeight:1.85,width:1000,top:true},
-  appearance: {enabled:true,radius:20,density:'comfortable',motion:true,preset:'blue',accent:'#2289ed',pageColor:'#f5f6f8',backgroundOpacity:.2},
-  backgroundImage:''
- };
- const host = document.createElement('div');
- host.id = 'hbh-settings-host';
- const shadow = host.attachShadow({mode:'open'});
- const icon = (name) => {
-  const paths = {
-   settings:'<path d="m9.5 4 .5-2h4l.5 2 2 1.2 2-.6 2 3.4-1.5 1.5v2.4l1.5 1.5-2 3.4-2-.6-2 1.2-.5 2h-4l-.5-2-2-1.2-2 .6-2-3.4L5 12.9v-2.4L3.5 9l2-3.4 2 .6Z"/><circle cx="12" cy="11.7" r="3"/>',
-   close:'<path d="m6 6 12 12M18 6 6 18"/>',
-   look:'<path d="M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.3-3.5c-.8-.7-.3-2 1-2H17a4 4 0 0 0 4-4A8.5 8.5 0 0 0 12 3Z"/><path d="M7.5 10h.01M10 6.5h.01M15 7h.01M17 11h.01"/>',
-   layout:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M9 9v11"/>',
-   reading:'<path d="M3 5h6a3 3 0 0 1 3 3v13a4 4 0 0 0-4-3H3Zm18 0h-6a3 3 0 0 0-3 3v13a4 4 0 0 1 4-3h5Z"/>',
-   shield:'<path d="m12 3 8 3v6c0 5-8 9-8 9s-8-4-8-9V6Z"/><path d="m8 12 3 3 5-6"/>',
-   check:'<path d="m5 12 4 4L19 6"/>'
-  };
-  return `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || ''}</svg>`;
- };
- const toggle = (key, title, description) => `<label class="setting"><span class="setting-copy"><span class="setting-title">${title}</span>${description ? `<span class="setting-description">${description}</span>` : ''}</span><input data-key="${key}" type="checkbox" role="switch"><span class="switch" aria-hidden="true"></span></label>`;
- const select = (key, title, options) => `<label class="setting select-row"><span class="setting-title">${title}</span><select data-key="${key}">${options.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>`;
- const color = (key,title) => `<label class="setting"><span class="setting-title">${title}</span><input data-key="${key}" type="color" aria-label="${title}"></label>`;
- shadow.innerHTML = `
+ if(window.top!==window||document.getElementById('hbh-settings-host'))return;
+ const defaults=prefs.defaults;
+ const host=document.createElement('div');
+ host.id='hbh-settings-host';
+ const shadow=host.attachShadow({mode:'open'});
+ const trigger=document.getElementById('hbh-settings-trigger');
+ const version=chrome.runtime.getManifest().version;
+ const colorList=Object.values(prefs.palettes).map(theme=>theme.accent);
+ const toggle=(key,label,detail='')=>`<label class="toggle"><span>${label}${detail?`<small>${detail}</small>`:''}</span><input data-key="${key}" type="checkbox" role="switch"></label>`;
+ const select=(key,title,items)=>`<label class="field">${title}<select data-key="${key}" aria-label="${title}">${items.map(([n,label])=>`<option value="${n}">${label}</option>`).join('')}</select></label>`;
+ const colors=Object.entries(prefs.themes).map(([id,name],i)=>`
+   <button type="button" class="swatch" data-theme="${id}" aria-pressed="false" style="--sw:${colorList[i]||'var(--custom)'}">
+     <i></i>${name}
+   </button>`).join('');
+ shadow.innerHTML=`
  <style>
- :host{all:initial;position:fixed;right:24px;bottom:88px;z-index:2147483647;color-scheme:light;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;color:#243449;letter-spacing:normal}
- *,*::before,*::after{box-sizing:border-box}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:wait;opacity:.58}[hidden]{display:none!important}button,select,input{outline-offset:4px}button:focus-visible,select:focus-visible{outline:3px solid #88b4ed}svg{flex-shrink:0}
- #hbh-settings-trigger{display:flex;align-items:center;gap:8px;padding:12px 17px;border:1px solid #e0e7ef;border-radius:999px;background:#fff;color:#344c68;box-shadow:0 5px 22px #233b5614;transition:background var(--hbh-motion-duration,0ms),box-shadow var(--hbh-motion-duration,0ms)}#hbh-settings-trigger:hover{background:#f1f6fd;box-shadow:0 7px 24px #233b5624}
- .backdrop{position:fixed;inset:0;background:rgba(29,42,61,.26);display:flex;align-items:center;justify-content:flex-end;padding:24px;isolation:isolate}
- .panel{background:#fbfcfe;width:456px;max-width:100%;max-height:calc(100dvh - 48px);border-radius:26px;border:1px solid #ffffffb3;box-shadow:0 24px 90px #172b4b33;display:flex;flex-direction:column;overflow:hidden;outline:none}
- .panel-header{padding:25px 26px 20px;display:flex;align-items:flex-start;justify-content:space-between;gap:16px;border-bottom:1px solid #e9edf3;background:#fff}h2{font-size:21px;line-height:1.4;margin:0 0 5px;letter-spacing:-.3px;font-weight:700}.subtitle{font-size:12px;color:#8290a1;margin:0}.close{width:34px;height:34px;border:0;border-radius:50%;background:#f3f5f8;color:#5b6b7d;display:grid;place-items:center;flex-shrink:0}.close:hover{background:#e9eef5}
- .body{overflow-y:auto;overscroll-behavior:contain;padding:20px 23px 24px;scrollbar-width:thin;scrollbar-color:#d8e0ea transparent}.section+.section{margin-top:23px}.section-heading{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:650;color:#66758a;margin:0 0 10px 3px}.section-heading svg{width:17px;height:17px}.card{border:1px solid #e9edf3;background:#fff;border-radius:18px;padding:3px 16px}
- .setting{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:58px;padding:13px 0}.setting+.setting{border-top:1px solid #f0f3f7}.setting-copy{display:block;min-width:0}.setting-title{font-size:13px;font-weight:560;color:#314259;display:block}.setting-description{display:block;font-size:11px;color:#8b97a6;line-height:1.6;margin-top:3px}.setting input[type=checkbox]{position:absolute;right:0;width:38px;height:23px;margin:0;opacity:0;cursor:pointer;z-index:1}.switch{display:block;flex:0 0 38px;width:38px;height:23px;background:#dce3ed;border-radius:20px;transition:background var(--hbh-motion-duration,0ms);position:relative;pointer-events:none}.switch::after{content:"";position:absolute;left:3px;top:3px;width:17px;height:17px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #1c365826;transition:transform var(--hbh-motion-duration,0ms)}input:checked+.switch{background:#568bce}input:checked+.switch::after{transform:translateX(15px)}input:focus-visible+.switch{outline:3px solid #a0c0ea;outline-offset:3px}input:disabled+.switch{opacity:.45}
- select{max-width:160px;border:1px solid #e5eaf1;border-radius:10px;background:#f7f9fc;color:#526782;padding:7px 27px 7px 11px;cursor:pointer;font-size:12px;min-height:34px}.select-row{min-height:56px}.section-note{font-size:11px;color:#8c98a8;line-height:1.7;margin:9px 4px 0}.footer{padding:12px 25px;border-top:1px solid #e9edf3;background:#fff;display:flex;align-items:center;gap:6px;min-height:43px;font-size:11px;color:#8b97a7}.footer svg{width:14px;height:14px}.footer.error{color:#b44f54}
- details{background:#fff;border:1px solid #e9edf3;border-radius:18px;padding:0 16px}summary{display:flex;align-items:center;gap:8px;padding:15px 0;cursor:pointer;font-size:13px;font-weight:560;list-style:none}summary::-webkit-details-marker{display:none}summary::after{content:"⌄";margin-left:auto;color:#8a98aa}details[open] summary::after{transform:rotate(180deg)}.diagnostic-note{font-size:11px;line-height:1.7;color:#8b97a6;margin:0 0 12px}.diagnostic-status{font-size:12px;color:#64758b;white-space:pre-line;line-height:1.8;padding:10px 12px;background:#f7f9fc;border-radius:11px;margin:0 0 12px}.diagnostic-actions{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:15px}.secondary{font-size:11px;border:1px solid #e2e8f0;border-radius:10px;padding:7px 11px;background:#fff;color:#60738b}.secondary:hover{background:#f2f6fb}.secondary.primary{background:#edf4ff;border-color:#dfebfa;color:#4b7ebd}
- /* Palette variables inherit across this shadow boundary; native page styles cannot enter. */
- #hbh-settings-trigger{color:var(--hbh-accent-text,#176ac2);border-color:var(--hbh-line,#e0e7ef)}
- #hbh-settings-trigger:hover,.secondary:hover{background:var(--hbh-input,#f1f6fd)}
- .panel{background:var(--hbh-input,#fbfcfe)}
- .panel-header,.footer,.card,details{background:var(--hbh-surface,#fff);border-color:var(--hbh-line,#e9edf3)}
- .setting+.setting,#hbh-custom-colors{border-color:var(--hbh-line,#f0f3f7)}
- select{border-color:var(--hbh-line,#e5eaf1);background:var(--hbh-input,#f7f9fc);color:var(--hbh-ink,#526782)}
- select option:checked{background:var(--hbh-accent-soft,#edf4ff);color:var(--hbh-accent-text,#176ac2)}
- input:checked+.switch{background:var(--hbh-accent,#2289ed)}
- button:focus-visible,select:focus-visible,input:focus-visible,input:focus-visible+.switch{outline-color:var(--hbh-accent,#2289ed)}
- .secondary.primary{background:var(--hbh-accent-soft,#edf4ff);border-color:var(--hbh-line,#dfebfa);color:var(--hbh-accent-text,#176ac2)}
- input[type=color]{width:46px;height:34px;padding:3px;border:1px solid var(--hbh-line,#e5eaf1);background:#fff;border-radius:9px;cursor:pointer;flex-shrink:0}
- #hbh-custom-colors{border-top:1px solid #f0f3f7;border-bottom:1px solid #f0f3f7}
- .background-card{margin-top:12px;padding-bottom:13px}.background-actions{display:flex;align-items:center;gap:9px}.file-label{cursor:pointer;position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:34px}.file-label input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.file-label:focus-within{outline:3px solid var(--hbh-accent,#2289ed);outline-offset:3px}.file-label.busy{opacity:.6;cursor:wait}.background-preview{height:90px;background-size:cover;background-position:center;border-radius:12px;border:1px solid var(--hbh-line,#e5eaf1);margin-bottom:12px}.background-actions button{min-height:34px}.range-row{gap:8px}.range-row input{width:100px;max-width:32%;accent-color:var(--hbh-accent,#2289ed)}.range-row output{font-size:11px;min-width:30px;color:#64748b}.section-note.error{color:#b44f54}
- @media(prefers-reduced-motion:reduce){*,*::after{transition:none!important}}@media(max-width:520px){:host{right:15px;bottom:82px}.backdrop{padding:10px;align-items:flex-end}.panel{width:100%;max-height:calc(100dvh - 20px);border-radius:24px}.panel-header{padding:20px}.body{padding:17px}.footer{padding-inline:20px}#hbh-settings-trigger{padding:11px 14px}}
+ :host{all:initial;color-scheme:light}
+ *,*::before,*::after{box-sizing:border-box}
+ [hidden]{display:none!important}
+ dialog{--text:var(--hbh-ink,#182230);--sub:var(--hbh-muted,#64748b);--line:#e6eaf0;--soft:var(--hbh-accent-soft,#eaf3ff);--active:var(--hbh-accent-text,#1961ad);--surface:var(--hbh-input,#f7f9fc);
+  color:var(--text);background:#fff;font:14px/1.5 "Segoe UI","Microsoft YaHei",sans-serif;letter-spacing:normal;
+  position:fixed;inset:0 18px 0 auto;margin:auto 0;border:0;border-radius:calc(var(--hbh-radius,20px) + 4px);box-shadow:0 22px 80px #1822302e;
+  width:min(414px,calc(100vw - 36px));max-width:none;max-height:calc(100dvh - 36px);padding:0;overflow:hidden}
+ dialog[open]{display:flex;flex-direction:column}
+ dialog::backdrop{background:rgba(24,34,52,.24)}
+ h2,h3,p{margin:0}
+ button,input,select,summary{font:inherit;color:inherit;cursor:pointer}
+ button{margin:0;padding:0;border:0;background:none}
+ button:disabled,input:disabled,select:disabled{opacity:.48;cursor:default}
+ :focus-visible,.file:focus-within{outline:2px solid var(--active);outline-offset:3px}
+ header,footer,.row,.toggle,summary,.image-actions,.slider{display:flex;align-items:center;gap:12px}
+ header{padding:18px 22px;background:linear-gradient(110deg,var(--soft),#fff 94%);flex:none}
+ header svg{width:43px;height:43px;flex:none}
+ h2{font-size:18px;font-weight:700;letter-spacing:.02em}
+ header small{font-size:11px;color:var(--sub);font-variant-numeric:tabular-nums}
+ .close{margin-left:auto;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#f3f5f7;color:#556170}
+ .close svg{width:18px;height:18px}
+ .close:hover{color:var(--active);background:var(--soft)}
+ .body{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;padding:0 23px;min-height:0}
+ section{padding:18px 0}
+ section+section{border-top:1px solid var(--line)}
+ .layouts{display:flex;padding:4px;border-radius:13px;background:#f1f3f6;gap:3px;margin:18px 0 0}
+ .layouts button{display:flex;align-items:center;justify-content:center;flex:1;min-height:38px;gap:7px;color:var(--sub);font-size:13px;border-radius:10px}
+ .layouts svg{width:16px;height:16px;fill:currentColor}
+ .layouts [aria-pressed=true]{background:#fff;color:var(--active);box-shadow:0 1px 5px #29384f19;font-weight:650}
+ .row,.toggle,summary,footer{justify-content:space-between}
+ h3,.toggle{font-size:14px;font-weight:600}
+ .toggle small{display:block;color:var(--sub);font-weight:400;font-size:12px;margin-top:2px}
+ input[role=switch]{appearance:none;position:relative;flex:none;width:36px;height:22px;border:0;border-radius:16px;padding:3px;margin:0;background:#c9d1de}
+ input[role=switch]::after{content:"";display:block;width:16px;height:16px;border-radius:50%;background:white;box-shadow:0 1px 4px #121c3630}
+ input[role=switch]:checked{background:var(--active)}
+ input[role=switch]:checked::after{transform:translateX(14px)}
+ .themes{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:15px -5px 16px}
+ .swatch{display:grid;justify-items:center;gap:7px;color:var(--sub);font-size:12px;padding:3px 0;white-space:nowrap;border-radius:8px}
+ .swatch i{display:grid;place-items:center;background:var(--sw);width:28px;height:28px;border-radius:50%;border:1px solid #1421380b}
+ .swatch[data-theme=custom] i{background:conic-gradient(#f395b1,#ffcb72,#78c29d,#78acf1,#9673d5,#f395b1)}
+ .swatch:hover i{box-shadow:0 0 0 4px var(--surface)}
+ .swatch[aria-pressed=true]{font-weight:650;color:var(--active)}
+ .swatch[aria-pressed=true] i{background:var(--sw);box-shadow:0 0 0 2px white,0 0 0 4px var(--active)}
+ .swatch[aria-pressed=true] i::after{content:"";display:block;border:solid white;border-width:0 0 2px 2px;width:11px;height:6px;transform:translateY(-1px) rotate(-45deg);filter:drop-shadow(0 1px 2px #28324580)}
+ .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .three{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:12px}
+ .field,.slider,.color{color:var(--sub);font-size:12px;min-width:0}
+ select{display:block;width:100%;min-width:0;font-size:13px;background:#f7f8fa;border:1px solid var(--line);border-radius:9px;padding:7px 8px;color:var(--text);margin-top:5px}
+ select:hover{border-color:var(--active)}
+ #hbh-custom-colors{margin-bottom:14px}
+ .color{display:flex;align-items:center;justify-content:space-between}
+ input[type=color]{width:42px;height:28px;padding:1px 3px;background:white;border:1px solid var(--line);border-radius:8px}
+ summary{font-size:13px;min-height:35px;list-style:none;justify-content:flex-start}
+ summary::-webkit-details-marker{display:none}
+ summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);margin-right:3px;color:var(--sub)}
+ details[open] summary::after{transform:rotate(225deg)}
+ summary span{font-size:12px;color:var(--sub);margin-left:auto}
+ details{margin:12px 0 -5px}
+ details[open]{padding-bottom:5px}
+ .image-actions{margin-top:6px;gap:8px}
+ .file,.secondary{display:inline-flex;align-items:center;justify-content:center;position:relative;background:var(--soft);color:var(--active);padding:7px 12px;border-radius:9px;font-weight:600;font-size:12px;overflow:hidden}
+ .secondary{background:#f3f5f8;color:var(--sub)}
+ .file input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+ .file.busy{opacity:.6}
+ #hbh-background-preview{width:54px;height:34px;border-radius:7px;background-size:cover;background-position:center}
+ .slider{margin-top:13px}
+ .slider input{accent-color:var(--active);flex:1;min-width:0}
+ .slider output{min-width:32px;text-align:right}
+ #hbh-background-status{color:var(--sub);font-size:12px;margin-top:6px}
+ #features{display:grid;gap:15px}
+ .text-button{font-size:12px;color:var(--active);font-weight:600}
+ .text-button:hover{text-decoration:underline}
+ #hbh-reset-hidden-posts{justify-self:start}
+ .error,#hbh-background-status.error{color:#af2b46}
+ footer{border-top:1px solid var(--line);padding:14px 23px;flex:none;background:var(--surface)}
+ #hbh-settings-status{color:var(--sub);font-size:12px}
+ #hbh-settings-status.error{color:#b52545}
+ footer button{white-space:nowrap}
+ @media(max-width:520px){dialog{inset:auto 0 0;width:100%;max-height:calc(100dvh - 10px);border-radius:22px 22px 0 0}header{padding:14px 17px}.body{padding:0 17px}.swatch{font-size:11px}.grid{gap:8px}select{padding-inline:5px}footer{padding:13px 17px max(13px,env(safe-area-inset-bottom))}}
+ @media(prefers-reduced-motion:no-preference){
+  :host-context(.hbh-motion) input[role=switch]::after{transition:transform .14s ease}
+  :host-context(.hbh-motion) dialog[open]{animation:enter .16s ease-out}
+  @keyframes enter{from{opacity:.55;transform:translateX(8px)}}
+ }
  </style>
- <button type="button" id="hbh-settings-trigger" aria-label="打开黑盒助手设置" aria-expanded="false" aria-controls="hbh-settings-panel">${icon('settings')}<span>设置</span></button>
- <div class="backdrop" id="hbh-settings-backdrop" hidden>
-  <section class="panel" id="hbh-settings-panel" role="dialog" aria-modal="true" aria-labelledby="hbh-settings-title" tabindex="-1">
-   <header class="panel-header"><div><h2 id="hbh-settings-title">让浏览更合心意</h2><p class="subtitle">黑盒助手 · 页面设置</p></div><button type="button" class="close" id="hbh-settings-close" aria-label="关闭设置">${icon('close')}</button></header>
-   <div class="body">
-    <section class="section"><h3 class="section-heading">${icon('look')}外观</h3><div class="card">
-     ${toggle('appearance.enabled','启用个性化外观','主题颜色、圆角卡片与本地图片背景')}
-     ${select('appearance.preset','主题预设',[['blue','晴空蓝'],['pink','樱花粉'],['mint','薄荷绿'],['violet','鸢尾紫'],['sand','暖砂色'],['custom','自定义']])}
-     <div id="hbh-custom-colors" hidden>
-      ${color('appearance.accent','主题强调色')}
-      ${color('appearance.pageColor','页面底色')}
-     </div>
-     ${select('appearance.radius','圆角大小',[[12,'小圆角'],[20,'舒适圆角'],[28,'大圆角']])}
-     ${select('appearance.density','页面间距',[['comfortable','舒适'],['compact','紧凑']])}
-     ${toggle('appearance.motion','轻量动画','悬停与按下反馈，跟随系统减少动态效果')}
-    </div><div class="card background-card">
-     <div class="setting"><span class="setting-copy"><span class="setting-title">图片背景</span><span class="setting-description">仅保存在本机，不上传。支持 JPG、PNG、WebP，最大 8 MB。</span></span></div>
-     <div class="background-preview" id="hbh-background-preview" hidden></div>
-     <div class="background-actions"><label class="secondary primary file-label">选择图片<input type="file" id="hbh-background-file" accept="image/jpeg,image/png,image/webp" aria-label="选择本地背景图片"></label><button type="button" class="secondary" id="hbh-background-remove">移除背景</button></div>
-     <label class="setting range-row"><span class="setting-copy"><span class="setting-title">背景可见度</span><span class="setting-description">卡片保持白底，便于阅读。</span></span><input type="range" data-key="appearance.backgroundOpacity" min="0" max="1" step="0.05" aria-label="背景可见度"><output id="hbh-background-opacity">20%</output></label>
-     <p class="section-note" id="hbh-background-status" role="status">尚未设置图片背景</p>
-    </div></section>
-    <section class="section"><h3 class="section-heading">${icon('layout')}社区布局</h3><div class="card">
-     ${toggle('workspace','社区工作区','左侧选社区、关注动态与帖子弹窗')}
-     ${toggle('social','简洁导航','精简导航视觉，突出当前所在位置')}
-     <div class="setting"><span class="setting-copy"><span class="setting-title">本机隐藏的帖子</span><span class="setting-description">恢复通过“不感兴趣”隐藏的内容</span></span><button type="button" class="secondary" id="hbh-reset-hidden-posts">全部恢复</button></div>
-    </div></section>
-    <section class="section"><h3 class="section-heading">${icon('reading')}阅读</h3><div class="card">
-     ${toggle('reading.enabled','阅读优化','按你的习惯调整正文与阅读宽度')}
-     ${select('reading.fontSize','正文字号',[[15,'15 px'],[17,'17 px'],[19,'19 px'],[21,'21 px']])}
-     ${select('reading.lineHeight','正文行距',[[1.6,'紧凑'],[1.85,'舒适'],[2.1,'宽松']])}
-     ${select('reading.width','内容最大宽度',[[800,'800 px'],[1000,'1000 px'],[1200,'1200 px']])}
-     ${toggle('reading.top','回到顶部按钮','启用阅读优化时显示')}
-    </div><p class="section-note">更改会自动保存并应用。关闭对应开关即可恢复。</p></section>
-    <section class="section"><details id="hbh-diagnostics"><summary>${icon('shield')}登录诊断</summary><p class="diagnostic-note">记录仅保存在本机，报告不包含登录凭据。遇到掉登录时，可导出报告帮助排查。</p><p class="diagnostic-status" id="hbh-diagnostic-status" role="status">展开后读取诊断状态</p><div class="diagnostic-actions"><button type="button" class="secondary primary" id="hbh-report-export">导出报告</button><button type="button" class="secondary" id="hbh-report-refresh">刷新状态</button><button type="button" class="secondary" id="hbh-report-clear">清空记录</button></div></details></section>
+ <dialog id="hbh-settings-panel" aria-labelledby="hbh-settings-title">
+  <header>
+   <svg aria-hidden="true" viewBox="103 12 214 214" xmlns="http://www.w3.org/2000/svg"><path d="m162 81-17-26q-5-9 6-10l27 15m80 21 18-26q6-8-5-11l-29 13" fill="#262731" stroke="#20212b" stroke-width="5" stroke-linejoin="round"/><path d="M140 101q0-35 35-35h71q35 0 35 35v64q0 29-31 29h-79q-31 0-31-29Z" fill="#292a34" stroke="#20212b" stroke-width="5"/><rect x="163" y="92" width="95" height="66" rx="25" fill="#f8f7fb"/><ellipse cx="188" cy="119" rx="5" ry="8" fill="#333440"/><ellipse cx="233" cy="119" rx="5" ry="8" fill="#333440"/><path d="M202 132q8 8 16 0" fill="none" stroke="#333440" stroke-width="3" stroke-linecap="round"/><ellipse cx="176" cy="132" rx="8" ry="4" fill="#f6a7c0" opacity=".72"/><ellipse cx="245" cy="132" rx="8" ry="4" fill="#f6a7c0" opacity=".72"/><path d="M153 184q-20 13-28 1m139 0q18 13 27-2M180 193q-8 13-4 19m58-19q8 13 4 19" fill="none" stroke="#252630" stroke-width="8" stroke-linecap="round"/><path d="M174 61q-25-18-16-28 8-9 23 8 10-22 21-15 10 7-5 29m11 2q25-20 33-8 7 10-15 21 20 13 11 22-9 9-28-11-17 19-27 10-9-9 10-26Z" fill="#f39abc" stroke="#e978a4" stroke-width="3" stroke-linejoin="round"/><circle cx="190" cy="57" r="7" fill="#ffe8f0"/></svg>
+   <div><h2 id="hbh-settings-title">黑盒助手</h2><small>v${version}</small></div>
+   <button class="close" type="button" id="hbh-settings-close" aria-label="关闭设置" autofocus>
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m4 4 12 12M4 16 16 4"/></svg>
+   </button>
+  </header>
+  <div class="body">
+   <div role="group" aria-label="社区与主页布局" class="layouts">
+    <button type="button" data-layout="list" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="2" width="14" height="5" rx="1.5"/><rect x="1" y="9" width="14" height="5" rx="1.5"/></svg>经典列表</button>
+    <button type="button" data-layout="gallery" aria-pressed="false"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1" y="1" width="6" height="8" rx="1.5"/><rect x="9" y="1" width="6" height="5" rx="1.5"/><rect x="1" y="11" width="6" height="4" rx="1.5"/><rect x="9" y="8" width="6" height="7" rx="1.5"/></svg>小红书风格</button>
    </div>
-   <footer class="footer" id="hbh-settings-status" role="status">${icon('check')}<span>设置会自动保存</span></footer>
-  </section>
- </div>`;
-
- const tabCSS=document.createElement('style');tabCSS.textContent=`
-  .settings-tabs{display:flex;gap:5px;padding:12px 22px;background:var(--hbh-surface,#fff);border-bottom:1px solid var(--hbh-line,#e9edf3);flex:none}
-  .settings-tabs button{flex:1;border:0;border-radius:999px;padding:9px 5px;font:600 12px system-ui;background:transparent;color:var(--hbh-muted,#64748b);transition:background-color var(--hbh-motion-duration,0ms),color var(--hbh-motion-duration,0ms)}
-  .settings-tabs button[aria-selected="true"]{background:var(--hbh-accent-soft,#edf5ff);color:var(--hbh-accent-text,#1673ce)}
-  .settings-tabs button:hover{background:var(--hbh-input,#f1f5f9)}
-  .panel{height:min(880px,calc(100dvh - 48px))}.body{flex:1;min-height:0}.tabpanel:focus{outline:none}
-  .about-card{padding:15px}.about-hero{display:flex;align-items:center;gap:13px;padding:15px;background:linear-gradient(135deg,var(--hbh-accent-soft,#fff0f5),var(--hbh-surface,#fff));border:1px solid var(--hbh-line,#f3dce6);border-radius:16px}.about-mascot{width:88px;height:84px;display:grid;place-items:center;flex:none;background:#fff8fb;border-radius:22px}.about-mascot svg{width:78px;height:78px}.about-copy{min-width:0;font-size:12px;line-height:1.8;color:var(--hbh-muted,#64748b)}.about-copy h3{font-size:16px;color:var(--hbh-ink,#182230);margin:0 0 5px}.about-copy p{margin:5px 0}.about-version{display:inline-flex;padding:2px 9px;border-radius:999px;background:var(--hbh-accent-soft,#fff0f5);color:var(--hbh-accent-text,#b34f77);font-size:10px;font-weight:700}.about-blurb{font-size:11px;color:var(--hbh-muted,#748296);margin:7px 0 0}.about-chips{display:flex;flex-wrap:wrap;gap:7px;margin:14px 0}.about-chip{padding:6px 9px;border-radius:999px;background:var(--hbh-input,#f7f8fb);color:var(--hbh-muted,#65748a);font-size:10px}.about-note{padding:11px 12px;border-radius:13px;background:var(--hbh-input,#f7f8fb);color:var(--hbh-muted,#68788d);font-size:11px;line-height:1.75}.about-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}.about-links a{display:inline-flex;align-items:center;min-height:34px;padding:7px 11px;border:1px solid var(--hbh-line,#e8edf3);border-radius:11px;color:var(--hbh-accent-text,#176ac2);background:var(--hbh-surface,#fff);font-size:11px;text-decoration:none}.about-links a:hover{background:var(--hbh-accent-soft,#edf4ff)}
-  @media(max-width:520px){.panel{height:calc(100dvh - 20px)}.settings-tabs{padding:10px 16px}}
- `;shadow.append(tabCSS);
- const body=shadow.querySelector('.body'),sections=[...body.children];
- const tabs=document.createElement('nav');tabs.className='settings-tabs';tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label','设置分类');
- const tabGroups=[['appearance','外观',sections[0]],['reading','阅读',sections[2]],['community','社区',sections[1]],['about','关于',null]];
- let selectedTab='appearance';const tabPanels=new Map(),tabButtons=new Map();
- for(const [id,label,section] of tabGroups){const button=document.createElement('button');button.type='button';button.id='hbh-tab-'+id;button.dataset.tab=id;button.setAttribute('role','tab');button.setAttribute('aria-controls','hbh-panel-'+id);button.textContent=label;tabs.append(button);tabButtons.set(id,button);const pane=document.createElement('section');pane.id='hbh-panel-'+id;pane.className='tabpanel';pane.setAttribute('role','tabpanel');pane.setAttribute('aria-labelledby',button.id);if(section)pane.append(section);tabPanels.set(id,pane);}
- const about=tabPanels.get('about'),aboutCard=document.createElement('div');aboutCard.className='card about-card';
- const aboutHero=document.createElement('div');aboutHero.className='about-hero';
- const mascot=document.createElement('span');mascot.className='about-mascot';mascot.setAttribute('aria-hidden','true');mascot.innerHTML='<svg viewBox="0 0 420 250" xmlns="http://www.w3.org/2000/svg"><ellipse cx="210" cy="218" rx="113" ry="17" fill="#edc7d7" opacity=".34"/><circle cx="92" cy="103" r="34" fill="#ffe6ef"/><path d="m82 69 5-14 7 13 14 4-13 7-5 14-6-13-14-5Zm245 83 4-11 6 10 11 4-10 6-4 11-5-10-11-4Z" fill="#f5a1bf"/><path d="m162 81-17-26q-5-9 6-10l27 15m80 21 18-26q6-8-5-11l-29 13" fill="#262731" stroke="#20212b" stroke-width="5" stroke-linejoin="round"/><path d="M140 101q0-35 35-35h71q35 0 35 35v64q0 29-31 29h-79q-31 0-31-29Z" fill="#292a34" stroke="#20212b" stroke-width="5"/><rect x="163" y="92" width="95" height="66" rx="25" fill="#f8f7fb"/><ellipse cx="188" cy="119" rx="5" ry="8" fill="#333440"/><ellipse cx="233" cy="119" rx="5" ry="8" fill="#333440"/><path d="M202 132q8 8 16 0" fill="none" stroke="#333440" stroke-width="3" stroke-linecap="round"/><ellipse cx="176" cy="132" rx="8" ry="4" fill="#f6a7c0" opacity=".72"/><ellipse cx="245" cy="132" rx="8" ry="4" fill="#f6a7c0" opacity=".72"/><path d="M153 184q-20 13-28 1m139 0q18 13 27-2M180 193q-8 13-4 19m58-19q8 13 4 19" fill="none" stroke="#252630" stroke-width="8" stroke-linecap="round"/><path d="M174 61q-25-18-16-28 8-9 23 8 10-22 21-15 10 7-5 29m11 2q25-20 33-8 7 10-15 21 20 13 11 22-9 9-28-11-17 19-27 10-9-9 10-26Z" fill="#f39abc" stroke="#e978a4" stroke-width="3" stroke-linejoin="round"/><circle cx="190" cy="57" r="7" fill="#ffe8f0"/></svg>';
- const aboutCopy=document.createElement('div');aboutCopy.className='about-copy';const title=document.createElement('h3');title.textContent='嗨，我是黑盒助手！(｡•̀ᴗ-)✧';const version=document.createElement('span');version.className='about-version';version.textContent='版本 '+(chrome.runtime.getManifest?.().version||'0.11.1');const blurb=document.createElement('p');blurb.className='about-blurb';blurb.textContent='陪你把社区页面调得更顺眼，也更顺手～';aboutCopy.append(title,version,blurb);aboutHero.append(mascot,aboutCopy);
- const chips=document.createElement('div');chips.className='about-chips';for(const label of ['🌸 喜欢的主题','🧭 社区工作区','💬 帖子与评论']){const chip=document.createElement('span');chip.className='about-chip';chip.textContent=label;chips.append(chip);}
- const note=document.createElement('div');note.className='about-note';note.textContent='小小隐私说明：主题、背景图片和本机隐藏列表保存在当前浏览器。扩展没有收集分析数据的服务器。';
- const links=document.createElement('div');links.className='about-links';const email=document.createElement('a');email.href='mailto:3483911866@qq.com';email.textContent='💌 联系邮箱';const repoLink=document.createElement('a');repoLink.href='https://github.com/zianyx6/heybox-helper';repoLink.target='_blank';repoLink.rel='noopener noreferrer';repoLink.textContent='⭐ GitHub 项目';links.append(email,repoLink);aboutCard.append(aboutHero,chips,note,links);about.append(aboutCard,sections[3]);
- body.replaceChildren(...tabPanels.values());body.before(tabs);
- function selectTab(id,focus=false){if(!tabPanels.has(id))return;selectedTab=id;for(const [key,button] of tabButtons){const selected=key===id;button.setAttribute('aria-selected',String(selected));button.tabIndex=selected?0:-1;tabPanels.get(key).hidden=!selected;}body.scrollTop=0;if(focus)tabButtons.get(id).focus({preventScroll:true});}
- tabs.addEventListener('click',event=>{const button=event.target.closest('[data-tab]');if(button)selectTab(button.dataset.tab);});
- tabs.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const ids=[...tabPanels.keys()],index=ids.indexOf(selectedTab);const next=event.key==='Home'?0:event.key==='End'?ids.length-1:(index+(event.key==='ArrowLeft'?-1:1)+ids.length)%ids.length;selectTab(ids[next],true);});selectTab('appearance');
+   <section>
+    ${toggle('appearance.enabled','个性化外观')}
+    <div class="themes" role="group" aria-label="主题颜色">${colors}</div>
+    <div class="grid" id="hbh-custom-colors" hidden>
+     <label class="color">强调色<input type="color" data-key="appearance.accent"></label>
+     <label class="color">页面底色<input type="color" data-key="appearance.pageColor"></label>
+    </div>
+    <div class="grid">
+     ${select('appearance.radius','卡片圆角',[[12,'小圆角'],[20,'适中'],[28,'大圆角']])}
+     ${select('appearance.density','内容间距',[['comfortable','舒适'],['compact','紧凑']])}
+    </div>
+    <details id="background-section">
+     <summary>本地背景<span id="image-label">未设置</span></summary>
+     <div class="image-actions">
+      <div id="hbh-background-preview" hidden></div>
+      <label class="file">选择图片<input type="file" id="hbh-background-file" accept="image/jpeg,image/png,image/webp" aria-label="选择本地背景图片"></label>
+      <button type="button" class="secondary" id="hbh-background-remove">移除</button>
+     </div>
+     <label class="slider">可见度<input type="range" data-key="appearance.backgroundOpacity" min="0" max="1" step="0.05"><output id="hbh-background-opacity"></output></label>
+     <p id="hbh-background-status" role="status"></p>
+    </details>
+   </section>
+   <section>
+    ${toggle('reading.enabled','阅读优化')}
+    <div class="grid three" id="type-controls">
+     ${select('reading.fontSize','字号',[15,17,19,21].map(v=>[v,v+' px']))}
+     ${select('reading.lineHeight','行距',[[1.6,'紧凑'],[1.85,'舒适'],[2.1,'宽松']])}
+     ${select('reading.width','最大宽度',[800,1000,1200].map(v=>[v,v+' px']))}
+    </div>
+   </section>
+   <section id="features">
+    ${toggle('workspace','社区工作区','快捷社区、关注动态和双栏评论')}
+    ${toggle('social','简洁导航')}
+    ${toggle('reading.top','回到顶部','向下滚动后在顶栏显示')}
+    ${toggle('appearance.motion','轻量动效')}
+    <button type="button" class="text-button" id="hbh-reset-hidden-posts" hidden></button>
+   </section>
+  </div>
+  <footer>
+   <div id="hbh-settings-status" role="status"><span>更改自动保存</span></div>
+   <button type="button" class="text-button" id="hbh-manage">备份与诊断 ↗</button>
+  </footer>
+ </dialog>`;
  document.documentElement.append(host);
- const $ = (selector) => shadow.querySelector(selector);
- const controls = [...shadow.querySelectorAll('[data-key]')];
- const backdrop = $('#hbh-settings-backdrop');
- const panel = $('#hbh-settings-panel');
- const trigger = $('#hbh-settings-trigger');
- let state = {}, ready = false, opened = false, previousFocus = null, loadRevision = 0;
- let writes = Promise.resolve(), pending = new Map(), saveGeneration = 0;
+ const $=selector=>shadow.querySelector(selector);
+ const panel=$('#hbh-settings-panel');
+ const controls=[...shadow.querySelectorAll('[data-key]')];
+ const swatches=[...shadow.querySelectorAll('[data-theme]')];
+ const layouts=[...shadow.querySelectorAll('[data-layout]')];
+ for(const button of layouts)button.onclick=()=>save('appearance.layout',button.dataset.layout);
+ let state={},ready=false,loadRevision=0;
+ for(const button of swatches)button.onclick=()=>save('appearance.preset',button.dataset.theme);
+ const pending = new Map(); let saveGeneration = 0;
  let imageBusy = false, previewImage = null;
- const clone = value => value && typeof value === 'object' && !Array.isArray(value) ? {...value} : {};
  const getValue = (key) => {
   if (pending.has(key)) return pending.get(key).value;
   const [group, field] = key.split('.');
@@ -139,6 +179,19 @@
   $('#hbh-settings-status').classList.toggle('error', error);
  }
  function render() {
+  for(const button of layouts){
+   button.setAttribute('aria-pressed',String(getValue('appearance.layout')===button.dataset.layout));
+   button.disabled=!ready;
+  }
+  const selected=getValue('appearance.preset');
+  const accent=getValue('appearance.accent');
+  panel.style.setProperty('--custom',/^#[0-9a-f]{6}$/i.test(accent)?accent:'#2289ed');
+  for(const button of swatches){
+   button.setAttribute('aria-pressed',String(selected===button.dataset.theme));
+   button.disabled=!ready;
+  }
+  $('#type-controls').hidden=!getValue('reading.enabled');
+  $('[data-key="reading.top"]').parentElement.hidden=!getValue('reading.enabled');
   for (const input of controls) {
    const value = getValue(input.dataset.key);
    if (input.type === 'checkbox') input.checked = !!value;
@@ -148,41 +201,40 @@
   $('#hbh-custom-colors').hidden = getValue('appearance.preset') !== 'custom';
   $('#hbh-background-opacity').textContent = `${Math.round(Number(getValue('appearance.backgroundOpacity'))*100)}%`;
   const image = getValue('backgroundImage');
-  const safeImage = typeof image === 'string' && image.length <= 1600000 && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image) ? image : '';
-  if (safeImage !== previewImage) {
-   previewImage = safeImage;
+  if (image !== previewImage) {
+   const safeImage = typeof image === 'string' && image.length <= 1600000 && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(image) ? image : '';
+   previewImage = image;
+
    $('#hbh-background-preview').style.backgroundImage = safeImage ? `url("${safeImage}")` : 'none';
    $('#hbh-background-preview').hidden = !safeImage;
-   backgroundStatus(safeImage ? '已设置本地图片背景' : '尚未设置图片背景');
+   $('#image-label').textContent=safeImage?'已设置':'未设置';
+   backgroundStatus(safeImage?'背景仅保存在本机':'支持 JPG、PNG、WebP，最大 8 MB。');
   }
   $('#hbh-background-file').disabled = !ready || imageBusy;
   $('#hbh-background-file').parentElement.classList.toggle('busy',imageBusy);
-  $('#hbh-background-remove').disabled = !ready || imageBusy || !safeImage;
-  $('#hbh-reset-hidden-posts').disabled = !ready;
+  $('#hbh-background-remove').disabled = !ready || imageBusy || $('#hbh-background-preview').hidden;
+  const restore=$('#hbh-reset-hidden-posts'),count=state.hiddenPosts?.length||0;
+  restore.hidden=!count;
+  restore.disabled=!ready;
+  restore.textContent='恢复本机隐藏的帖子（'+count+'）';
  }
  async function save(key, value) {
   const generation = ++saveGeneration;
   pending.set(key, {value,generation});
   status('正在保存…');
   render();
-  writes = writes.then(async () => {
-   const [group, field] = key.split('.');
-   try {
-    // Merge each change into the latest persisted object so unrelated fields survive.
-    const latest = await chrome.storage.local.get(group);
-    const next = field ? {...clone(latest[group]), [field]:value} : value;
-    if(group==='appearance'&&['preset','accent','pageColor'].includes(field))next.enabled=true;
-    await chrome.storage.local.set({[group]:next});
-    state[group] = next;
-    if (pending.get(key)?.generation === generation) pending.delete(key);
-    if (generation === saveGeneration) status('已保存，立即生效');
-   } catch (error) {
-    if (pending.get(key)?.generation === generation) pending.delete(key);
-    if (generation === saveGeneration) status('保存失败，请重试或重新加载扩展', true);
-   }
+  try {
+   const result = await chrome.runtime.sendMessage({type:'hbh:save',key,value});
+   if (!result?.ok) throw Error(result?.error);
+   if (generation === saveGeneration) status('已保存，立即生效');
+   return true;
+  } catch {
+   if (generation === saveGeneration) status('保存失败，请重试或重新加载扩展', true);
+   return false;
+  } finally {
+   if (pending.get(key)?.generation === generation) pending.delete(key);
    render();
-  });
-  return writes;
+  }
  }
  for (const input of controls) input.addEventListener('change', () => {
   const key = input.dataset.key;
@@ -257,11 +309,7 @@
   imageBusy=true;render();backgroundStatus('正在处理图片…');
   try {
    const data=await prepareBackground(file);
-   await save('appearance.enabled',true);
-   if(Number(getValue('appearance.backgroundOpacity'))===0)await save('appearance.backgroundOpacity',.35);
-   await save('backgroundImage',data);
-   const saved=await chrome.storage.local.get('backgroundImage');
-   if(saved.backgroundImage!==data)throw new Error('图片保存失败，可能已超出本机存储空间。请移除旧背景后重试。');
+   if (!await save('backgroundImage',data)) throw new Error('图片保存失败，请检查本机存储空间后重试。');
    backgroundStatus('背景已保存到本机，未上传。');
   } catch(error) { backgroundStatus(error.message||'导入失败，请重新选择图片。',true); }
   finally { imageBusy=false;input.value='';render(); }
@@ -276,8 +324,8 @@
  });
  document.addEventListener('hbh-hidden-posts-reset',event=>{if(event.detail?.error)status('恢复失败，请重试',true);else status(`已恢复隐藏的帖子${Number.isFinite(event.detail?.count) ? `（${event.detail.count} 条）` : ''}`);});
  chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== 'local') return;
-  for (const key of Object.keys(defaults)) if (changes[key]) {
+  if (area !== 'local' || !prefs.groups.some(key => changes[key])) return;
+  for (const key of prefs.groups) if (changes[key]) {
    loadRevision++;
    state[key] = changes[key].newValue;
   }
@@ -287,96 +335,49 @@
  async function initialize() {
   const revision = loadRevision;
   try {
-   const saved = await chrome.storage.local.get(Object.keys(defaults));
+   const saved = await chrome.storage.local.get(prefs.groups);
    if (revision === loadRevision) state = saved;
-   else for (const key of Object.keys(defaults)) if (!(key in state)) state[key] = saved[key];
+   else for (const key of prefs.groups) if (!(key in state)) state[key] = saved[key];
    ready = true;
    render();
   } catch (error) { status('无法读取设置，请重新加载扩展', true); }
  }
- function focusable() {
-  const closedDetails = [...panel.querySelectorAll('details:not([open])')];
-  return [...panel.querySelectorAll('button,select,input,summary,[tabindex="0"]')].filter(el => {
-   if (el.disabled || el.closest('[hidden]') || !el.getClientRects().length) return false;
-   // Chromium may return rectangles for closed-details descendants even though
-   // they cannot receive focus. Only its summary belongs in the tab sequence.
-   return !closedDetails.some(details => details.contains(el) && !details.querySelector(':scope > summary')?.contains(el));
-  });
- }
- function open() {
-  if (opened) return;
-  previousFocus = document.activeElement;
-  opened = true;
-  backdrop.hidden = false;
+ function open(){
+  if(panel.open)return;
+  panel.showModal();
   trigger.setAttribute('aria-expanded','true');
-  $('#hbh-settings-close').focus({preventScroll:true});
+  $('.body').scrollTop=0;
  }
- function close() {
-  if (!opened) return;
-  opened = false;
-  backdrop.hidden = true;
-  trigger.setAttribute('aria-expanded','false');
-  if (previousFocus && previousFocus.isConnected && previousFocus !== host) previousFocus.focus({preventScroll:true});
-  else trigger.focus({preventScroll:true});
- }
- trigger.addEventListener('click', open);
- $('#hbh-settings-close').addEventListener('click', close);
- backdrop.addEventListener('click', event => { if(event.target === backdrop) close(); });
- shadow.addEventListener('keydown', event => {
-  if (!opened) return;
-  if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); close(); }
-  if (event.key === 'Tab') {
-   const items = focusable(), first = items[0], last = items[items.length - 1];
-   if (!first) { event.preventDefault(); panel.focus(); return; }
-   const current = shadow.activeElement;
-   if (event.shiftKey && (current === first || current === panel)) { event.preventDefault(); last.focus(); }
-   else if (!event.shiftKey && (current === last || current === panel)) { event.preventDefault(); first.focus(); }
+ trigger.onclick=open;
+ $('#hbh-settings-close').onclick=()=>panel.close();
+ panel.addEventListener('close',()=>trigger.setAttribute('aria-expanded','false'));
+ panel.addEventListener('click',event=>{
+  if(event.target!==panel)return;
+  const r=panel.getBoundingClientRect();
+  if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)panel.close();
+ });
+ panel.addEventListener('keydown',event=>event.stopPropagation());
+ chrome.runtime.onMessage.addListener((message,sender,respond)=>{
+  if(message?.type!=='hbh:open-settings')return;
+  if(!panel.open&&document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]')){
+    respond({ok:false});return;
   }
+  open();
+  respond({ok:true});
  });
- // A focused control may be disabled by an external storage update, returning
- // focus to the page. Escape must still dismiss the open settings dialog.
- document.addEventListener('keydown',event=>{
-  if(opened && event.key==='Escape') { event.preventDefault();event.stopPropagation();close(); }
- },true);
- // Prevent background page keyboard shortcuts from acting on settings fields.
- shadow.addEventListener('keydown', event => { if (opened) event.stopPropagation(); });
- document.addEventListener('hbh-open-settings', open);
- chrome.runtime.onMessage.addListener((message, sender, respond) => {
-  if (message?.type === 'hbh:open-settings') { open(); respond({ok:true}); }
- });
- let diagnosticBusy = false;
- async function diagnostics(action) {
-  if (diagnosticBusy) return;
-  diagnosticBusy = true;
-  const buttons = [...shadow.querySelectorAll('.diagnostic-actions button')];
-  buttons.forEach(button => button.disabled = true);
-  const output = $('#hbh-diagnostic-status');
-  output.textContent = action === 'clear' ? '正在清空…' : '正在读取…';
+ $('#hbh-manage').addEventListener('click', async event => {
+  if (!event.isTrusted) return;
   try {
-   const result = await chrome.runtime.sendMessage({type:'hbh:diagnostics',action:action === 'clear' ? 'clear' : 'report'});
-   if (!result?.ok) throw new Error(result?.error || '读取失败');
-   if (action === 'clear') { output.textContent = '记录已清空'; return; }
-   const report = result.report;
-   if (!report || typeof report !== 'object') throw new Error('报告暂时不可用');
-   const eventCount = Array.isArray(report.events) ? report.events.length : 0;
-   const cookieCount = Array.isArray(report.cookies) ? report.cookies.length : 0;
-   output.textContent = `本地事件 ${eventCount} 条 · 登录标记 ${cookieCount} 项\n登录标记存在不代表会话仍然有效。`;
-   if (action === 'export') {
-    const blob = new Blob([JSON.stringify(report,null,2)],{type:'application/json'});
-    const url = URL.createObjectURL(blob), link = document.createElement('a');
-    link.href = url; link.download = 'heybox-session-report.json';
-    shadow.append(link); link.click(); link.remove();
-    setTimeout(() => URL.revokeObjectURL(url),10000);
-    output.textContent += '\n报告已导出。';
-   }
-  } catch (error) { output.textContent = '诊断暂不可用，请重新加载扩展后重试。'; }
-  finally { diagnosticBusy = false; buttons.forEach(button => button.disabled = false); }
- }
- $('#hbh-diagnostics').addEventListener('toggle', event => { if (event.target.open) diagnostics('report'); });
- $('#hbh-report-refresh').addEventListener('click', () => diagnostics('report'));
- $('#hbh-report-export').addEventListener('click', () => diagnostics('export'));
- $('#hbh-report-clear').addEventListener('click', () => diagnostics('clear'));
+   const result = await chrome.runtime.sendMessage({type:'hbh:manage'});
+   if (!result?.ok) throw Error();
+  } catch { status('无法打开，请重新加载扩展',true); }
+ });
  render();
  initialize();
- if (new URLSearchParams(location.search).get('hbh_settings') === '1') open();
+ const initialURL = new URL(location.href);
+ if (initialURL.searchParams.get('hbh_settings') === '1') {
+  initialURL.searchParams.delete('hbh_settings');
+  history.replaceState(history.state,'',initialURL.href);
+  open();
+ }
 })();

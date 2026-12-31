@@ -16,8 +16,10 @@
   }
   function intent(element) {
     if (!(element instanceof Element)) return;
-    const link = element.closest('.nav-links .nav-link');
+    const link = element.closest('.nav-links .nav-link,#hbh-message-entry');
     if (!link) return;
+    // In the workspace the shared reader handles this link without a page transition.
+    if (link.id === 'hbh-message-entry' && root.classList.contains('hbh-workspace') && !location.pathname.startsWith('/message')) return;
     if (link.id === 'hbh-message-entry') return {link, target:targets.message, intercepted:true};
     // The site's Community button already uses its native router. Let its own handler run.
     if (enhanced() && link.textContent.trim() === '社区') return {link, target:targets.home, intercepted:link.tagName === 'A'};

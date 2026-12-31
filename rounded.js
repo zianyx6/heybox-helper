@@ -2,14 +2,8 @@
   if (window.top !== window && !document.documentElement.classList.contains('hbh-embedded') && new URL(location.href).searchParams.get('hbh_embed') !== '1') return;
   if (document.getElementById('hbh-rounded-theme')) return;
   const root = document.documentElement;
-  const defaults = { enabled: true, radius: 20, density: 'comfortable', motion:true, preset:'blue', accent:'#2289ed', pageColor:'#f5f6f8', backgroundOpacity:.2 };
-  const palettes = {
-    blue: {accent:'#2289ed',pageColor:'#f5f6f8'},
-    pink: {accent:'#cf477f',pageColor:'#fff3f7'},
-    mint: {accent:'#087e6c',pageColor:'#eef6f2'},
-    violet: {accent:'#7955c5',pageColor:'#f4f0fa'},
-    sand: {accent:'#aa652d',pageColor:'#f8f3eb'}
-  };
+  const defaults = prefs.defaults.appearance;
+  const rgb = value => [1,3,5].map(i => parseInt(value.slice(i,i+2),16));
   const style = document.createElement('style');
   style.id = 'hbh-rounded-theme';
   style.textContent = `
@@ -20,11 +14,9 @@
     html.hbh-rounded .nav-link { height:auto!important; min-height:36px; line-height:1.4!important; border-radius:999px!important; padding:9px 17px!important; }
     html.hbh-rounded .nav-link:hover { background:var(--hbh-input)!important; }
     html.hbh-rounded .nav-links .nav-link--active { box-shadow:none!important; background:var(--hbh-accent-soft)!important; color:var(--hbh-accent-text)!important; }
-    html.hbh-rounded .publish-btn { border-radius:999px!important; background:var(--hbh-accent)!important; color:var(--hbh-accent-ink)!important; border:0!important; padding:10px 22px!important; }
     html.hbh-rounded [data-hbh-top] { background:var(--hbh-surface)!important; border-color:var(--hbh-line)!important; backdrop-filter:none!important; }
     html.hbh-rounded [data-hbh-nav]:hover { background:var(--hbh-input)!important; color:var(--hbh-ink)!important; }
     html.hbh-rounded [data-hbh-nav][data-hbh-active] { background:var(--hbh-accent-soft)!important; color:var(--hbh-accent-text)!important; box-shadow:none!important; }
-    html.hbh-rounded [data-hbh-publish]:hover { background:var(--hbh-accent)!important; color:var(--hbh-accent-ink)!important; }
     html.hbh-rounded [data-hbh-trends] { background:var(--hbh-surface)!important; border-color:var(--hbh-line)!important; }
     html.hbh-rounded [data-hbh-top] :is(a,button):focus-visible { outline-color:var(--hbh-accent)!important; }
     html.hbh-rounded :is(#page-bbs-community,#page-topic-link) { background:transparent!important; }
@@ -62,17 +54,14 @@
     html.hbh-rounded #hbh-community-list button:hover { background:var(--hbh-input)!important; }
     html.hbh-rounded #hbh-community-list img { border-radius:10px!important; }
     html.hbh-rounded #hbh-post-dialog { border-radius:calc(var(--hbh-radius) + 4px)!important; border:1px solid var(--hbh-line)!important; overflow:hidden; box-shadow:0 22px 80px rgba(24,34,48,.18)!important; }
-    html.hbh-rounded #hbh-post-dialog .hbh-modal-bar { padding:12px 18px!important; border-color:var(--hbh-line)!important; }
-    html.hbh-rounded #hbh-post-dialog button { border-radius:999px!important; background:var(--hbh-input); color:var(--hbh-ink); }
-    html.hbh-rounded #hbh-post-dialog .hbh-modal-bar a { color:var(--hbh-accent-text)!important; }
     html.hbh-rounded #hbh-follow-feed>.hbh-feed-header { border:1px solid var(--hbh-line); border-radius:var(--hbh-radius); padding:16px 22px; background:var(--hbh-surface); margin-bottom:var(--hbh-card-gap); }
     html.hbh-rounded #hbh-follow-feed>button { border-radius:999px!important; background:var(--hbh-accent)!important; color:var(--hbh-accent-ink)!important; }
     html.hbh-rounded :is(.nav-link,.publish-btn,#hbh-community-list button):focus-visible { outline:2px solid var(--hbh-accent)!important; outline-offset:3px; }
     html.hbh-rounded .hb-bbs-link__content :is(.post__content,.image-text__content) img { border-radius:calc(var(--hbh-radius) * .6); }
-    html.hbh-rounded .hb-bbs-link__content>.link-comment { background:var(--hbh-input); border-left-color:var(--hbh-line)!important; }
+    html.hbh-rounded .hb-bbs-link__content>.link-comment { background:var(--hbh-surface); }
     html.hbh-rounded :is(.link-comment__reply,.link-reply__target) { border-radius:calc(var(--hbh-radius) * .65)!important; }
     @media(max-width:1000px) {
-      html.hbh-rounded #hbh-left-links { display:block!important; margin:12px 16px!important; max-height:320px!important; width:auto!important; }
+      html.hbh-rounded #hbh-left-links { display:block!important; margin:76px 16px 12px!important; max-height:min(320px,48dvh)!important; width:auto!important; }
       html.hbh-rounded #hbh-left-links>a { display:inline-block; }
       html.hbh-rounded #hbh-community-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:4px; }
       html.hbh-rounded #hbh-community-list h3 { grid-column:1/-1; }
@@ -80,38 +69,32 @@
     @media(prefers-reduced-motion:reduce) { html.hbh-rounded .nav-link { transition:none!important; } }
   `;
   root.append(style);
-  let appearance = {}, backgroundImage = '';
-  const changedKeys = new Set();
-  const hex = (value, fallback) => /^#[0-9a-f]{6}$/i.test(value || '') ? value.toLowerCase() : fallback;
-  const rgb = value => [1,3,5].map(i => parseInt(value.slice(i,i+2),16));
-  const mix = (a,b,t) => '#' + rgb(a).map((n,i) => Math.round(n*(1-t)+rgb(b)[i]*t).toString(16).padStart(2,'0')).join('');
-  const luminance = value => rgb(value).map(n => { const c=n/255; return c<=.04045 ? c/12.92 : ((c+.055)/1.055)**2.4; }).reduce((sum,n,i)=>sum+n*[.2126,.7152,.0722][i],0);
-  function readableAccent(accent) {
-    let result=accent;
-    for(let i=0;i<16 && (luminance(result)+.05)/.05>4.5;i++) result=mix(result,'#000000',.12);
-    return result;
+  let appearance = {}, backgroundImage = '', lastOverlay;
+  const isTop = window.top === window;
+  function setImage(value) {
+    backgroundImage = typeof value === 'string' && value.length <= 1600000 &&
+      /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(value) ? value : '';
+    lastOverlay = undefined;
   }
+  const changedKeys = new Set();
   function setProperty(key, value) {
     if (root.style.getPropertyValue(key) !== value) root.style.setProperty(key, value);
   }
   function apply(raw) {
     const settings = { ...defaults, ...raw };
-    const palette = settings.preset === 'custom' ? settings : palettes[settings.preset] || palettes.blue;
-    const accent = hex(palette.accent, defaults.accent), page = hex(palette.pageColor, defaults.pageColor);
-    const surface = '#ffffff'; // Native cards use fixed dark text; keep their surfaces opaque and light.
-    const vars = {
-      '--hbh-page':page,'--hbh-surface':surface,'--hbh-ink':'#182230','--hbh-muted':'#64748b',
-      '--hbh-accent':accent,'--hbh-accent-ink':luminance(accent)>.179 ? '#000000':'#ffffff',
-      '--hbh-accent-text':readableAccent(accent),'--hbh-accent-soft':mix(accent,surface,.91),
-      '--hbh-input':mix(accent,surface,.97),'--hbh-line':mix(accent,surface,.86)
-    };
+    const vars = prefs.themeVariables(settings);
+    const page = vars['--hbh-page'];
     Object.entries(vars).forEach(([key,value])=>setProperty(key,value));
     const opacity = Number.isFinite(Number(settings.backgroundOpacity)) ? Math.max(0,Math.min(1,Number(settings.backgroundOpacity))) : .2;
-    const validImage = typeof backgroundImage === 'string' && backgroundImage.length <= 1600000 && /^data:image\/(?:jpeg|png|webp);base64,[a-z0-9+/=]+$/i.test(backgroundImage);
-    const overlay = `rgba(${rgb(page).join(',')},${1-opacity})`;
-    setProperty('--hbh-background', validImage && window.top === window ? `linear-gradient(${overlay},${overlay}),url("${backgroundImage}")` : 'none');
+    const overlay = isTop && backgroundImage && settings.enabled !== false
+      ? `rgba(${rgb(page).join(',')},${1-opacity})` : '';
+    if (lastOverlay !== overlay) {
+      lastOverlay = overlay;
+      root.style.setProperty('--hbh-background', overlay ? `linear-gradient(${overlay},${overlay}),url("${backgroundImage}")` : 'none');
+    }
     const radius = [12,20,28].includes(Number(settings.radius)) ? Number(settings.radius) : 20;
     const enabled = settings.enabled !== false;
+    root.classList.toggle('hbh-gallery-mode',settings.layout==='gallery');
     if (root.classList.contains('hbh-rounded') !== enabled) root.classList.toggle('hbh-rounded', enabled);
     setProperty('--hbh-radius', `${radius}px`);
     setProperty('--hbh-card-gap', settings.density === 'compact' ? '8px' : '14px');
@@ -119,14 +102,14 @@
     setProperty('--hbh-nav-pad', settings.density === 'compact' ? '7px 9px' : '10px');
   }
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area !== 'local' || (!changes.appearance && !changes.backgroundImage)) return;
+    if (area !== 'local' || (!changes.appearance && !(isTop && changes.backgroundImage))) return;
     if(changes.appearance) { changedKeys.add('appearance'); appearance=changes.appearance.newValue || {}; }
-    if(changes.backgroundImage) { changedKeys.add('backgroundImage'); backgroundImage=changes.backgroundImage.newValue || ''; }
+    if(isTop && changes.backgroundImage) { changedKeys.add('backgroundImage'); setImage(changes.backgroundImage.newValue); }
     apply(appearance);
   });
-  chrome.storage.local.get(['appearance','backgroundImage']).then(saved => {
+  chrome.storage.local.get(isTop ? ['appearance','backgroundImage'] : 'appearance').then(saved => {
     if(!changedKeys.has('appearance'))appearance=saved.appearance || {};
-    if(!changedKeys.has('backgroundImage'))backgroundImage=saved.backgroundImage || '';
+    if(isTop && !changedKeys.has('backgroundImage'))setImage(saved.backgroundImage);
     apply(appearance);
   }).catch(()=>apply(appearance));
 })();

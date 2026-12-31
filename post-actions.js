@@ -18,7 +18,8 @@
   style.textContent = `
     [data-hbh-post-hidden="true"]{display:none!important}
     [data-hbh-post-menu-host]{position:relative}
-    .hbh-post-local-more{margin-left:auto;flex:none;border:0;background:transparent;color:var(--hbh-muted,#536471);border-radius:999px;min-width:32px;min-height:32px;cursor:pointer;font:700 20px/1 system-ui;letter-spacing:1px;padding:4px 8px}
+    .hbh-post-local-more svg{display:block;pointer-events:none;flex:none}
+    .hbh-post-local-more{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;margin-left:auto;flex:none;border:0;background:transparent;color:var(--hbh-muted,#536471);border-radius:999px;min-width:32px;min-height:32px;cursor:pointer;font:700 20px/1 system-ui;letter-spacing:1px;padding:4px 8px}
     .hbh-post-local-more:hover{background:var(--hbh-accent-soft,#edf5ff);color:var(--hbh-accent,#2289ed)}
     .hbh-post-local-more:focus-visible{outline:2px solid var(--hbh-accent,#2289ed);outline-offset:2px}
     .hbh-post-local-more[data-hbh-floating]{position:absolute;top:4px;right:8px;z-index:2}
@@ -91,7 +92,7 @@
     if (native) own?.remove();
     else if (!own) {
       own = document.createElement('button');
-      own.type = 'button'; own.className = 'hbh-post-local-more'; own.textContent = '···';
+      own.type = 'button'; own.className = 'hbh-post-local-more'; own.innerHTML = '<svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="9" r="1.5"/><circle cx="9" cy="9" r="1.5"/><circle cx="15" cy="9" r="1.5"/></svg>';
       own.setAttribute('aria-label', '更多帖子操作'); own.setAttribute('aria-haspopup', 'menu');
       const header = card.querySelector(HEADER);
       if (header) header.append(own);

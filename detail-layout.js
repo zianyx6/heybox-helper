@@ -68,7 +68,7 @@
   window.addEventListener('pagehide', () => observer.disconnect(), { once:true });
   if (window.top === window) {
     let changed = false;
-    chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.workspace) { changed = true;enabled = !!changes.workspace.newValue;update(); } });
-    chrome.storage.local.get('workspace').then(settings => { if (!changed) { enabled = !!settings.workspace;update(); } });
+    chrome.storage.onChanged.addListener((changes, area) => { if (area === 'local' && changes.workspace) { changed = true;enabled = changes.workspace.newValue ?? prefs.defaults.workspace;update(); } });
+    chrome.storage.local.get('workspace').then(settings => { if (!changed) { enabled = settings.workspace ?? prefs.defaults.workspace;update(); } });
   } else update();
 })();
